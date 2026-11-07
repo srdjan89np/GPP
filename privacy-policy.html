@@ -40,22 +40,46 @@
 <body>
 
 <h1>Politika privatnosti</h1>
-<p class="updated">Aplikacija „Prevoz Pazova“ · poslednja izmena: 6. oktobar 2026.</p>
+<p class="updated">Aplikacija „Prevoz Pazova“ · poslednja izmena: 7. novembar 2026.</p>
 
 <div class="box">
-  <strong>Ukratko:</strong> aplikacija ne prikuplja, ne šalje i ne deli nikakve podatke o vama.
-  Nema nalog, nema reklame, nema analitiku i nema pristup internetu. Podsetnici rade samo na vašem telefonu.
+  <strong>Ukratko:</strong> aplikacija nema nalog, ne traži registraciju i sama ne prikuplja
+  nikakve lične podatke o vama. Od verzije 1.5 na dnu ekrana stoji jedan reklamni baner koji
+  prikazuje Google AdMob, i Google za njega koristi podatke opisane niže. Red vožnje i
+  podsetnici rade i bez internet veze.
 </div>
 
 <h2>Koje podatke prikupljamo</h2>
-<p>Nikakve. Aplikacija ne traži ime, e-poštu, broj telefona, lokaciju ni bilo koji drugi
-lični podatak, i ne postoji način da nam takav podatak pošaljete kroz aplikaciju.</p>
+<p>Mi ne prikupljamo nikakve. Aplikacija ne traži ime, e-poštu, broj telefona ni bilo koji
+drugi lični podatak, i ne postoji način da nam takav podatak pošaljete kroz aplikaciju.
+Nemamo server i ništa sa vašeg telefona ne stiže do nas.</p>
+
+<h2>Reklame</h2>
+<p>Od verzije 1.5 aplikacija na dnu ekrana prikazuje jedan baner preko usluge
+<a href="https://admob.google.com/">Google AdMob</a>. Za prikazivanje reklama Google
+prikuplja i koristi:</p>
+<ul>
+  <li><strong>reklamni ID uređaja</strong> (Android advertising ID) i srodne identifikatore,</li>
+  <li><strong>IP adresu</strong>, iz koje se procenjuje približna lokacija (grad ili region,
+      ne tačna adresa),</li>
+  <li><strong>interakcije u aplikaciji</strong> — otvaranja, dodiri i prikazi reklama,</li>
+  <li><strong>dijagnostičke podatke</strong> o radu aplikacije i reklamnog modula.</li>
+</ul>
+<p>Te podatke prikuplja i obrađuje Google kao samostalni obrađivač, po svojim uslovima.
+Više o tome:
+<a href="https://policies.google.com/privacy">Googleova politika privatnosti</a> i
+<a href="https://policies.google.com/technologies/partner-sites">kako Google koristi podatke
+sa sajtova i aplikacija koje koriste njegove usluge</a>.</p>
+<p>Reklamni ID možete u svakom trenutku da resetujete ili potpuno obrišete:
+<em>Podešavanja → Google → Oglasi</em> na vašem telefonu. Ako ga obrišete, reklame se i dalje
+prikazuju, ali bez prilagođavanja vašim interesovanjima.</p>
 
 <h2>Dozvole</h2>
-<p>Aplikacija nema dozvolu za pristup internetu (<code>android.permission.INTERNET</code>),
-što znači da tehnički ne može ništa da pošalje sa vašeg telefona.</p>
-<p>Zbog podsetnika na polazak traže se tri dozvole, sve isključivo za rad na samom uređaju:</p>
 <ul>
+  <li><code>INTERNET</code> — isključivo za učitavanje reklamnog banera. Red vožnje je u
+      samoj aplikaciji i ne preuzima se sa mreže.</li>
+  <li><code>com.google.android.gms.permission.AD_ID</code> — pristup reklamnom ID-u uređaja,
+      za potrebe prikazivanja reklama.</li>
   <li><code>POST_NOTIFICATIONS</code> — prikaz obaveštenja. Traži se tek kada prvi put
       uključite podsetnik; ako odbijete, ostatak aplikacije radi normalno.</li>
   <li><code>SCHEDULE_EXACT_ALARM</code> — da obaveštenje stigne u tačno vreme, a ne sa
@@ -71,23 +95,27 @@ telefona čuva se:</p>
   <li>broj poslednje izabrane linije,</li>
   <li>izabrani smer,</li>
   <li>izabrano stajalište,</li>
-  <li>podsetnici koje ste uključili — vreme polaska, broj linije i naziv stajališta.</li>
+  <li>omiljena stajališta koja ste sačuvali,</li>
+  <li>podsetnici koje ste uključili — vreme polaska, broj linije i naziv stajališta,</li>
+  <li>oznaka da ste već videli uvodni vodič.</li>
 </ul>
 <p>Ti podaci ostaju isključivo na vašem uređaju, nisu vezani za vas kao osobu i brišu se
-kada obrišete podatke aplikacije ili samu aplikaciju.</p>
+kada obrišete podatke aplikacije ili samu aplikaciju. Mi im nemamo pristup.</p>
 
 <h2>Deljenje sa trećim stranama</h2>
-<p>Ničega nema da se deli. Aplikacija ne sadrži biblioteke za analitiku, reklamne mreže,
-alate za praćenje grešaka niti bilo koji drugi SDK treće strane.</p>
+<p>Jedina treća strana je Google, kroz AdMob, u obimu opisanom u odeljku „Reklame“.
+Aplikacija ne sadrži alate za analitiku, praćenje grešaka niti bilo koji drugi SDK.
+Vaša omiljena stajališta, podsetnici i izbor linije ne šalju se nikome.</p>
 
 <h2>Deca</h2>
-<p>Aplikacija je bezbedna za sve uzraste jer ne prikuplja podatke, ali nije posebno
-namenjena deci mlađoj od 13 godina.</p>
+<p>Aplikacija nije namenjena deci mlađoj od 13 godina i nije prijavljena kao aplikacija za
+decu. Reklame koje se prikazuju nisu posebno ograničene na sadržaj za decu.</p>
 
 <h2>Odlazne veze</h2>
-<p>Jedini dodir sa spoljnim svetom jeste broj telefona call centra prevoznika u dnu ekrana.
-Dodirom na njega otvara se pozivnik vašeg telefona sa upisanim brojem — poziv ne započinje
-sam, već ga vi potvrđujete.</p>
+<p>U dnu ekrana stoji broj telefona call centra prevoznika i link ka zvaničnom redu vožnje
+opštine. Dodirom na broj otvara se pozivnik vašeg telefona sa upisanim brojem — poziv ne
+započinje sam, već ga vi potvrđujete. Dodir na reklamu otvara stranicu oglašivača u
+pregledaču; za sadržaj te stranice odgovara oglašivač, ne mi.</p>
 
 <h2>Poreklo podataka o redu vožnje</h2>
 <p>Vremena polazaka prepisana su iz zvaničnog reda vožnje objavljenog na sajtu opštine

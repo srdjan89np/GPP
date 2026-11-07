@@ -359,6 +359,32 @@ button.slot { width: 100%; }
   color: var(--mid);
   margin-top: 1px;
 }
+/* Prekidač za ponavljanje stoji ispod opisa, u levoj koloni reda. */
+.pod-ponavljaj {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--mid);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pod-ponavljaj::before {
+  content: "↻";
+  font-size: 13px;
+  line-height: 1;
+}
+.pod-ponavljaj.ukljuceno {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
 .pod-otkazi {
   flex-shrink: 0;
   width: 32px;
@@ -430,6 +456,104 @@ button.slot { width: 100%; }
   color: var(--mid);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* ---------- omiljena stajališta i dugmad uz izbor stajališta ---------- */
+
+.stop-red { display: flex; align-items: center; gap: 8px; }
+.stop-red select { flex: 1; min-width: 0; }
+
+.stop-dugme {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--mid);
+  cursor: pointer;
+}
+.stop-dugme.aktivno { color: var(--accent); border-color: var(--accent); }
+
+.omiljena { margin: 22px 20px 0; }
+.omiljena h3 {
+  margin: 0 0 10px; font-size: 13px; font-weight: 650; color: var(--mid);
+}
+.om-red {
+  width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel-soft); text-align: left; cursor: pointer;
+}
+.om-red.tekuce { border-color: var(--accent); }
+.om-linija {
+  flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 13px; font-weight: 700;
+}
+.om-levo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.om-ime {
+  font-size: 14.5px; font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.om-smer {
+  font-size: 12px; color: var(--faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.om-desno { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.om-vreme { font-size: 17px; font-weight: 700; color: var(--accent); }
+.om-za { font-size: 11.5px; color: var(--faint); }
+.om-nema { font-size: 12.5px; color: var(--faint); }
+
+/* ---------- uvod pri prvom otvaranju ---------- */
+
+.uvod-sloj {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(10, 12, 16, .72);
+  backdrop-filter: blur(3px);
+}
+.uvod-kartica {
+  width: 100%; max-width: 380px;
+  background: var(--bg); border-radius: 22px;
+  padding: 26px 24px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  text-align: center;
+}
+.uvod-slika {
+  height: 72px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--mid);
+}
+.uvod-naslov {
+  margin: 0 0 10px; font-size: 21px; font-weight: 700; color: var(--ink);
+  letter-spacing: -.2px;
+}
+.uvod-tekst {
+  margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--mid);
+  min-height: 88px;
+}
+.uvod-tacke {
+  display: flex; justify-content: center; gap: 6px; margin: 18px 0 20px;
+  flex-wrap: wrap;
+}
+.uvod-tacka {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--line);
+}
+.uvod-tacka.aktivna { background: var(--accent); width: 20px; border-radius: 4px; }
+.uvod-dno { display: flex; align-items: center; gap: 10px; }
+.uvod-preskoci {
+  flex: 1; padding: 13px 10px;
+  border: 0; background: none; border-radius: 12px;
+  font-size: 15px; color: var(--faint); cursor: pointer;
+}
+.uvod-dalje {
+  flex: 1; padding: 13px 10px;
+  border: 0; border-radius: 12px;
+  background: var(--accent); color: #fff;
+  font-size: 15px; font-weight: 650; cursor: pointer;
 }
 </style>
 </head>
@@ -768,6 +892,61 @@ const LINES = [
     return false;
   }
 
+  /** Tip dana za koji je podsetnik napravljen — „radni", „subota" ili „nedelja". */
+  function danPodsetnika(r) {
+    if (r.dan) return r.dan;
+    var p = String(r.id).split("|");
+    return p.length >= 3 ? p[2] : "radni";
+  }
+
+  /** „radnim danima“, „subotom“, „nedeljom“ */
+  function recDana(kljuc) {
+    for (var i = 0; i < DAYS.length; i++) {
+      if (DAYS[i].key === kljuc) return DAYS[i].word;
+    }
+    return DAYS[0].word;
+  }
+
+  /**
+   * Da li polazak iz oznake podsetnika još postoji u redu vožnje.
+   *
+   * Oznaka je linija|smer|dan|stajalište|vreme. Red vožnje se menja između
+   * verzija aplikacije, a podsetnik pamti samo vreme, pa bi posle izmene
+   * ponavljajući podsetnik zvonio na vreme kojeg više nema.
+   */
+  function polazakPostoji(id) {
+    var p = String(id).split("|");
+    if (p.length < 5) return true;               // nepoznat oblik — ne diramo ga
+    var line = LINES.filter(function (l) { return l.id === p[0]; })[0];
+    if (!line) return false;
+    var dir = line.dirs.filter(function (d) { return d.key === p[1]; })[0];
+    if (!dir) return false;
+    var idx = parseInt(p[3], 10);
+    if (!(idx >= 0 && idx < dir.stops.length)) return false;
+
+    var trips = (dir.trips[p[2]] || []).map(function (t) {
+      return parseTrip(t, dir.stops.length);
+    });
+    for (var i = 0; i < trips.length; i++) {
+      var m = timeAt(trips[i], dir, idx);
+      if (m !== null && fmt(m) === p[4]) return true;
+    }
+    return false;
+  }
+
+  /** Tiho uklanja podsetnike čiji polazak više ne postoji. Zove se pri otvaranju. */
+  function ocistiPodsetnike(lista) {
+    var ostaju = [];
+    for (var i = 0; i < lista.length; i++) {
+      if (polazakPostoji(lista[i].id)) {
+        ostaju.push(lista[i]);
+      } else {
+        try { MOST.otkazi(lista[i].id); } catch (e) { }
+      }
+    }
+    return ostaju;
+  }
+
   function opisDatuma(t) {
     var sada = new Date();
     var danas = new Date(sada.getFullYear(), sada.getMonth(), sada.getDate());
@@ -802,7 +981,7 @@ const LINES = [
     if (!t) return;
 
     var naslov = "Linija " + line.id + " → " + dir.to;
-    var koliko = MOST.zakazi(id, t.getTime(), naslov, dir.stops[idx]);
+    var koliko = MOST.zakazi(id, t.getTime(), naslov, dir.stops[idx], day);
 
     /*
      * `koliko` je broj stvarno zakazanih obaveštenja. Ako je do polaska ostalo
@@ -842,16 +1021,71 @@ const LINES = [
     podsetnici: [],
     cekaDozvolu: null,
     poruka: null,
-    savetVidjen: !!saved.savetVidjen
+    savetVidjen: !!saved.savetVidjen,
+    uvodVidjen: !!saved.uvodVidjen,
+    omiljena: Array.isArray(saved.omiljena) ? saved.omiljena.filter(function (o) {
+      return o && typeof o.lineId === "string" && typeof o.stopIdx === "number";
+    }).slice(0, 4) : []
   };
 
   function save() {
     try {
       localStorage.setItem("gpp", JSON.stringify({
         lineId: state.lineId, dirKey: state.dirKey, stopIdx: state.stopIdx,
-        savetVidjen: state.savetVidjen
+        savetVidjen: state.savetVidjen, uvodVidjen: state.uvodVidjen,
+        omiljena: state.omiljena
       }));
     } catch (e) { /* privatni režim — nije bitno */ }
+  }
+
+  /* ---------- omiljena stajališta ---------- */
+
+  var NAJVISE_OMILJENIH = 4;
+
+  function kljucOmiljenog(lineId, dirKey, stopIdx) {
+    return lineId + "|" + dirKey + "|" + stopIdx;
+  }
+
+  function jeOmiljeno(lineId, dirKey, stopIdx) {
+    var k = kljucOmiljenog(lineId, dirKey, stopIdx);
+    return state.omiljena.some(function (o) {
+      return kljucOmiljenog(o.lineId, o.dirKey, o.stopIdx) === k;
+    });
+  }
+
+  function prebaciOmiljeno(lineId, dirKey, stopIdx) {
+    var k = kljucOmiljenog(lineId, dirKey, stopIdx);
+    var i = state.omiljena.findIndex(function (o) {
+      return kljucOmiljenog(o.lineId, o.dirKey, o.stopIdx) === k;
+    });
+    if (i >= 0) {
+      state.omiljena.splice(i, 1);
+    } else {
+      if (state.omiljena.length >= NAJVISE_OMILJENIH) {
+        state.poruka = "Može najviše " + NAJVISE_OMILJENIH +
+          " omiljenih stajališta. Skloni jedno pa dodaj novo.";
+        return;
+      }
+      state.omiljena.push({ lineId: lineId, dirKey: dirKey, stopIdx: stopIdx });
+    }
+    state.poruka = null;
+    save();
+  }
+
+  /** Prvi sledeći polazak sa zadatog stajališta danas. Vraća null ako ga nema. */
+  function sledeciSa(o, day, nowMin) {
+    var line = LINES.filter(function (l) { return l.id === o.lineId; })[0];
+    if (!line) return null;
+    var dir = line.dirs.filter(function (d) { return d.key === o.dirKey; })[0] || line.dirs[0];
+    if (!dir.offsets || o.stopIdx > dir.stops.length - 1) return null;
+
+    var naj = null;
+    (dir.trips[day] || []).forEach(function (t) {
+      var m = timeAt(parseTrip(t, dir.stops.length), dir, o.stopIdx);
+      if (m === null || m < nowMin) return;
+      if (naj === null || m < naj) naj = m;
+    });
+    return { line: line, dir: dir, stajaliste: dir.stops[o.stopIdx], m: naj };
   }
 
   function currentLine() {
@@ -1006,13 +1240,87 @@ const LINES = [
         render();
       };
       sws.appendChild(lab);
-      sws.appendChild(sel);
+
+      var red = el("div", "stop-red");
+      red.appendChild(sel);
+
+      /* zvezdica — stajalište na prvi ekran */
+      var zvezda = el("button", "stop-dugme" + (jeOmiljeno(state.lineId, state.dirKey, idx) ? " aktivno" : ""));
+      zvezda.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" ' +
+        'fill="' + (jeOmiljeno(state.lineId, state.dirKey, idx) ? "currentColor" : "none") + '" ' +
+        'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+      zvezda.setAttribute("aria-label",
+        jeOmiljeno(state.lineId, state.dirKey, idx)
+          ? "Skloni sa omiljenih" : "Dodaj u omiljena");
+      zvezda.onclick = function () {
+        prebaciOmiljeno(state.lineId, state.dirKey, idx);
+        render();
+      };
+      red.appendChild(zvezda);
+
+      sws.appendChild(red);
       root.appendChild(sws);
+    }
+
+    /* omiljena stajališta — prečica na prvom ekranu */
+    if (state.view === "sledeci" && state.omiljena.length) {
+      var om = el("section", "omiljena");
+      om.appendChild(el("h3", null, "Omiljena stajališta"));
+
+      state.omiljena.forEach(function (o) {
+        var p = sledeciSa(o, state.day, isToday ? nowMin : -1);
+        if (!p) return;
+
+        var b = el("button", "om-red");
+        if (o.lineId === state.lineId && o.dirKey === state.dirKey && o.stopIdx === idx) {
+          b.className += " tekuce";
+        }
+
+        var oznaka = el("span", "om-linija", o.lineId);
+        oznaka.style.background = p.line.color;
+        b.appendChild(oznaka);
+
+        var levo = el("span", "om-levo");
+        levo.appendChild(el("span", "om-ime", p.stajaliste));
+        levo.appendChild(el("span", "om-smer", "ka " + p.dir.to));
+        b.appendChild(levo);
+
+        var desno = el("span", "om-desno");
+        if (p.m === null) {
+          desno.appendChild(el("span", "om-nema", isToday ? "nema više danas" : "—"));
+        } else {
+          desno.appendChild(el("span", "om-vreme", fmt(p.m)));
+          if (isToday) {
+            var za = p.m - nowMin;
+            desno.appendChild(el("span", "om-za", za === 0 ? "sada" : "za " + za + " min"));
+          }
+        }
+        b.appendChild(desno);
+
+        b.onclick = function () {
+          state.lineId = o.lineId;
+          state.dirKey = o.dirKey;
+          state.stopIdx = o.stopIdx;
+          state.showAll = false;
+          state.poruka = null;
+          save();
+          render();
+        };
+        om.appendChild(b);
+      });
+      root.appendChild(om);
     }
 
     if (state.view === "sledeci") renderNext(line, departures, nextPos, isToday, nowMin, dayDef);
     else if (state.view === "ceodan") renderDay(line, departures, nextPos, isToday, dayDef);
     else renderTable(line, dir, trips, departures, nextPos, dayDef);
+
+    /*
+     * Poruka ide ovde, a ne u renderPodsetnici, jer se tiče i omiljenih
+     * stajališta — a podsetnici postoje samo u Android aplikaciji.
+     */
+    if (state.poruka) root.appendChild(el("p", "poruka", state.poruka));
 
     /* podsetnici */
     renderPodsetnici();
@@ -1190,11 +1498,6 @@ const LINES = [
   function renderPodsetnici() {
     if (!MOST) return;
 
-    if (state.poruka) {
-      var p = el("p", "poruka", state.poruka);
-      root.appendChild(p);
-    }
-
     // Upozorenje ako sistem ne dozvoljava alarme u tačno vreme
     var tacno = true;
     try { tacno = MOST.tacniAlarmi(); } catch (e) { }
@@ -1229,6 +1532,21 @@ const LINES = [
         r.naslov + " · " + r.stajaliste + " · " + opisDatuma(t)));
       red.appendChild(levo);
 
+      var dan = danPodsetnika(r);
+      var pon = el("button", "pod-ponavljaj", "Ponavljaj " + recDana(dan));
+      pon.setAttribute("aria-pressed", r.ponavlja ? "true" : "false");
+      if (r.ponavlja) pon.classList.add("ukljuceno");
+      pon.onclick = function () {
+        var ukljucujem = !r.ponavlja;
+        MOST.postaviPonavljanje(r.id, ukljucujem);
+        state.poruka = ukljucujem
+          ? "Podsetnik se sada ponavlja " + recDana(dan) + "."
+          : null;
+        state.podsetnici = ucitajPodsetnike();
+        render();
+      };
+      levo.appendChild(pon);
+
       var x = el("button", "pod-otkazi", "×");
       x.setAttribute("aria-label", "Otkaži podsetnik");
       x.onclick = function () {
@@ -1242,8 +1560,9 @@ const LINES = [
     });
 
     box.appendChild(el("p", "pod-nota",
-      "Obaveštenje stiže sat vremena i 30 minuta pre polaska. Podsetnik važi za prvi sledeći " +
-      "put kada taj polazak kreće i posle toga se sam briše."));
+      "Obaveštenje stiže sat vremena i 30 minuta pre polaska. Bez ponavljanja podsetnik " +
+      "važi za prvi sledeći put kada taj polazak kreće i posle toga se sam briše. " +
+      "Sa ponavljanjem se sam prezakazuje za svaki sledeći takav dan."));
     root.appendChild(box);
   }
 
@@ -1282,10 +1601,178 @@ const LINES = [
       "Tabela se pomera levo-desno. Crtica znači da polazak ne dodiruje to stajalište."));
   }
 
+  /* ---------- uvod pri prvom otvaranju ---------- */
+
+  /**
+   * Tri kratka koraka, samo prvi put. Korak o podsetnicima postoji jedino u
+   * Android aplikaciji, jer na vebu podsetnika nema.
+   */
+  function renderUvod() {
+    var koraci = [
+      {
+        naslov: "Izaberi liniju i smer",
+        tekst: "Osam linija opštine Stara Pazova. Dodirni broj, a strelicama u sredini " +
+               "okreneš smer vožnje.",
+        crtez: "linije"
+      },
+      {
+        naslov: "Vreme sa tvog stajališta",
+        tekst: "Izaberi stajalište na kom stvarno čekaš. Vremena se računaju baš za " +
+               "to mesto, a ne samo za početnu stanicu.",
+        crtez: "stajaliste"
+      },
+      {
+        naslov: "Tri načina da pogledaš",
+        tekst: "Naredni polazak sa odbrojavanjem, ceo dan poređan po satima, ili puna " +
+               "tabela sa svim stajalištima — kao ona na stanici.",
+        crtez: "prikazi"
+      },
+      {
+        naslov: "Radni dan, subota, nedelja",
+        tekst: "Dan se sam podesi prema današnjem. Možeš da pogledaš i bilo koji drugi, " +
+               "da unapred isplaniraš put.",
+        crtez: "dani"
+      },
+      {
+        naslov: "Podsetnik pre polaska",
+        tekst: "Dodirni vreme polaska i javićemo ti sat vremena i 30 minuta ranije. " +
+               "Obaveštenje stiže i kada je aplikacija zatvorena.",
+        crtez: "zvono"
+      },
+      {
+        naslov: "Podsetnik koji se ponavlja",
+        tekst: "Uključen podsetnik možeš da pustiš da se ponavlja — radnim danima, " +
+               "subotom ili nedeljom, već prema redu vožnje u kom si ga postavio. " +
+               "Sam se prezakazuje za sledeći takav dan.",
+        crtez: "ponavljanje"
+      },
+      {
+        naslov: "Omiljena stajališta",
+        tekst: "Zvezdicom prikačiš stajalište koje najčešće koristiš. Naredni polazak " +
+               "sa njega te čeka odmah na prvom ekranu.",
+        crtez: "zvezda"
+      },
+      {
+        naslov: "Radi bez interneta",
+        tekst: "Ceo red vožnje je u samoj aplikaciji. Radi u autobusu, u podrumu i na " +
+               "putu — nema učitavanja i nema čekanja.",
+        crtez: "offline"
+      }
+    ];
+
+    var i = 0;
+    var sloj = el("div", "uvod-sloj");
+    var kartica = el("div", "uvod-kartica");
+    var slika = el("div", "uvod-slika");
+    var naslov = el("h2", "uvod-naslov");
+    var tekst = el("p", "uvod-tekst");
+    var tacke = el("div", "uvod-tacke");
+    var dno = el("div", "uvod-dno");
+
+    var preskoci = el("button", "uvod-preskoci", "Preskoči");
+    var dalje = el("button", "uvod-dalje");
+
+    function zatvori() {
+      state.uvodVidjen = true;
+      // Uvod već objašnjava podsetnike, pa savet ne mora da se ponavlja.
+      if (MOST) state.savetVidjen = true;
+      save();
+      sloj.parentNode && sloj.parentNode.removeChild(sloj);
+      render();
+    }
+
+    var CRTEZI = {
+      linije: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        [["#D8452F", 24], ["#1F8A7C", 72], ["#B5820D", 120], ["#3A6FCC", 168]]
+          .map(function (b, n) {
+            return '<circle cx="' + b[1] + '" cy="36" r="21" fill="' + b[0] + '"/>' +
+              '<text x="' + b[1] + '" y="44" text-anchor="middle" fill="#fff" ' +
+              'font-size="20" font-weight="700" font-family="inherit">' + (n + 1) + '</text>';
+          }).join("") + '</svg>',
+      stajaliste: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<line x1="30" y1="36" x2="190" y2="36" stroke="currentColor" stroke-width="3" ' +
+        'stroke-linecap="round" opacity=".35"/>' +
+        '<circle cx="30" cy="36" r="7" fill="currentColor" opacity=".35"/>' +
+        '<circle cx="90" cy="36" r="7" fill="currentColor" opacity=".35"/>' +
+        '<circle cx="150" cy="36" r="13" fill="var(--accent)"/>' +
+        '<circle cx="190" cy="36" r="7" fill="currentColor" opacity=".35"/></svg>',
+      prikazi: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<rect x="14" y="22" width="60" height="28" rx="9" fill="var(--accent)"/>' +
+        '<rect x="82" y="22" width="60" height="28" rx="9" fill="none" ' +
+        'stroke="currentColor" stroke-width="2" opacity=".4"/>' +
+        '<rect x="150" y="22" width="56" height="28" rx="9" fill="none" ' +
+        'stroke="currentColor" stroke-width="2" opacity=".4"/></svg>',
+      dani: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<rect x="62" y="12" width="96" height="52" rx="10" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.4" opacity=".45"/>' +
+        '<line x1="62" y1="28" x2="158" y2="28" stroke="currentColor" stroke-width="2.4" opacity=".45"/>' +
+        '<line x1="84" y1="6" x2="84" y2="18" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" opacity=".45"/>' +
+        '<line x1="136" y1="6" x2="136" y2="18" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round" opacity=".45"/>' +
+        '<circle cx="110" cy="46" r="9" fill="var(--accent)"/></svg>',
+      zvono: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<path d="M110 14a14 14 0 0 0-14 14c0 7-2.8 10-4.2 11.7-.9 1-.2 2.3.9 2.3h34.6' +
+        'c1.1 0 1.8-1.3.9-2.3-1.4-1.7-4.2-4.7-4.2-11.7a14 14 0 0 0-14-14z" ' +
+        'fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M104 48a6 6 0 0 0 12 0" fill="none" stroke="var(--accent)" ' +
+        'stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="128" cy="18" r="4.5" fill="var(--accent)"/></svg>',
+      zvezda: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<path d="M110 16l6.8 13.8 15.2 2.2-11 10.7 2.6 15.1L110 50.7 96.4 57.8l2.6-15.1' +
+        '-11-10.7 15.2-2.2z" fill="var(--accent)"/></svg>',
+      offline: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<path d="M86 44a10 10 0 0 1 2-19.8 15 15 0 0 1 28.6-4.2A12 12 0 0 1 134 44z" ' +
+        'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" opacity=".4"/>' +
+        '<line x1="78" y1="14" x2="142" y2="58" stroke="var(--accent)" stroke-width="3.4" ' +
+        'stroke-linecap="round"/></svg>',
+      // Kružna strelica — isti znak kao na dugmetu za ponavljanje.
+      ponavljanje: '<svg viewBox="0 0 220 72" width="220" height="72" aria-hidden="true">' +
+        '<path d="M133 36a23 23 0 1 1-6.7-16.3" fill="none" stroke="var(--accent)" ' +
+        'stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M128 6v15h-15" fill="none" stroke="var(--accent)" stroke-width="4" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+
+    function prikazi() {
+      var k = koraci[i];
+      slika.innerHTML = CRTEZI[k.crtez];
+      naslov.textContent = k.naslov;
+      tekst.textContent = k.tekst;
+      dalje.textContent = i === koraci.length - 1 ? "Kreni" : "Dalje";
+      preskoci.style.visibility = i === koraci.length - 1 ? "hidden" : "visible";
+      tacke.innerHTML = "";
+      koraci.forEach(function (_, n) {
+        tacke.appendChild(el("span", "uvod-tacka" + (n === i ? " aktivna" : "")));
+      });
+    }
+
+    preskoci.onclick = zatvori;
+    dalje.onclick = function () {
+      if (i === koraci.length - 1) { zatvori(); return; }
+      i++;
+      prikazi();
+    };
+
+    kartica.appendChild(slika);
+    kartica.appendChild(naslov);
+    kartica.appendChild(tekst);
+    kartica.appendChild(tacke);
+    dno.appendChild(preskoci);
+    dno.appendChild(dalje);
+    kartica.appendChild(dno);
+    sloj.appendChild(kartica);
+    document.body.appendChild(sloj);
+    prikazi();
+  }
+
   /* ---------- pokretanje ---------- */
 
-  state.podsetnici = ucitajPodsetnike();
+  state.podsetnici = ocistiPodsetnike(ucitajPodsetnike());
   render();
+  // Uvod ide samo u Android aplikaciji. Na vebu čovek dođe sa linka, pogleda
+  // red vožnje i ode — prekrivati mu ekran vodičem nema smisla.
+  if (MOST && !state.uvodVidjen) renderUvod();
 
   // Kad korisnik odgovori na pitanje o dozvoli, nastavljamo tamo gde smo stali.
   window.addEventListener("prevoz-dozvola", function (e) {
