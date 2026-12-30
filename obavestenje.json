@@ -1,0 +1,33 @@
+{
+  "naslov": "Praznični režim",
+  "tekst": "Praznični režim javnog prevoza u opštini Stara Pazova. Izvor: saopštenje Opštine.",
+  "od": "2026-12-30",
+  "do": "2027-01-15",
+  "rezim": {
+    "2026-12-31": {
+      "dan": "radni",
+      "do": "19:00",
+      "naziv": "Doček Nove godine"
+    },
+    "2027-01-01": {
+      "dan": "nedelja",
+      "od": "08:00",
+      "naziv": "Nova godina"
+    },
+    "2027-01-02": {
+      "dan": "nedelja",
+      "od": "08:00",
+      "naziv": "Nova godina"
+    },
+    "2027-01-06": {
+      "dan": "radni",
+      "do": "19:00",
+      "naziv": "Badnji dan"
+    },
+    "2027-01-07": {
+      "dan": "nedelja",
+      "od": "08:00",
+      "naziv": "Božić"
+    }
+  }
+}
